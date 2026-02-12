@@ -1,0 +1,851 @@
+import React, { useState } from 'react';
+import { Music, Sparkles, Swords, Heart, Brain, Zap } from 'lucide-react';
+
+export default function OrcBardAdventure() {
+  const [currentScene, setCurrentScene] = useState('start');
+  const [inventory, setInventory] = useState(['Enchanted Lute', 'Dimensional Compass']);
+  const [stats, setStats] = useState({ charisma: 3, strength: 2, magic: 1 });
+
+  const addToInventory = (item) => {
+    if (!inventory.includes(item)) {
+      setInventory([...inventory, item]);
+    }
+  };
+
+  const modifyStat = (stat, amount) => {
+    setStats({ ...stats, [stat]: Math.max(0, stats[stat] + amount) });
+  };
+
+  const scenes = {
+    start: {
+      title: "The Dimensional Rift",
+      text: "You are Grizka, a cheerful orc bard with emerald skin and a flower crown tangled in your wild black hair. Your enchanted lute hums with power as you stand before a swirling dimensional rift. Your compass glows, pointing to three different universes...",
+      image: "🎸",
+      choices: [
+        { text: "Enter the Cyberpunk Neon City", next: "cyberpunk", stat: "magic" },
+        { text: "Step into the Medieval Fantasy Kingdom", next: "fantasy", stat: "charisma" },
+        { text: "Jump into the Space Opera Galaxy", next: "space", stat: "strength" }
+      ]
+    },
+    
+    cyberpunk: {
+      title: "Neon Nights",
+      text: "You tumble into a rain-soaked alley filled with holographic advertisements and the hum of hovercars. Your tusks and green skin don't even get a second glance here—everyone's modified in some way. A street gang blocks your path, but they seem more curious than hostile.",
+      image: "🌃",
+      choices: [
+        { text: "Challenge them to a holographic music battle", next: "cyber_music", stat: "charisma" },
+        { text: "Ask about the local underground concert scene", next: "cyber_scene", stat: "magic" },
+        { text: "Show them your dimensional compass (it's glitching beautifully)", next: "cyber_tech", stat: "strength" }
+      ]
+    },
+
+    cyber_music: {
+      title: "Holo-Battle Royale",
+      text: "You strike a power chord on your lute, and it interfaces with the city's network! Holographic effects explode around you as you drop the sickest medieval-electronic fusion anyone's ever heard. The gang leader's cyber-eyes literally sparkle with tears. 'You're hired for our underground rave!' she shouts.",
+      image: "🎵",
+      onEnter: () => {
+        addToInventory('Cyber-Lute Upgrade');
+        modifyStat('charisma', 1);
+      },
+      choices: [
+        { text: "Accept and become a cyber-bard legend", next: "cyber_fame" },
+        { text: "Politely decline and seek the dimensional anchor", next: "cyber_quest" }
+      ]
+    },
+
+    cyber_scene: {
+      title: "The Underground",
+      text: "They lead you to a massive underground club where humans, aliens, and AIs gather. The DJ is a sentient hologram who recognizes kindred spirit in your magical lute. 'There's a rift stabilizer in the corporate tower,' she whispers. 'But it's heavily guarded.'",
+      image: "🎧",
+      choices: [
+        { text: "Sneak into the tower using air vents", next: "cyber_stealth" },
+        { text: "Perform at the club to raise an army of fans", next: "cyber_army" }
+      ]
+    },
+
+    cyber_tech: {
+      title: "Tech Meets Magic",
+      text: "The compass's dimensional energy fries half the street's electronics, but creates a beautiful aurora in the smoggy sky. A corporate scientist approaches: 'I'll pay anything for that tech!' But you also notice your compass pointing to a hidden rift nearby...",
+      image: "⚡",
+      choices: [
+        { text: "Take the scientist's credits and buy intel", next: "cyber_intel" },
+        { text: "Follow the compass to the hidden rift", next: "cyber_rift" }
+      ]
+    },
+
+    cyber_fame: {
+      title: "Neon Legend",
+      text: "You become the hottest act in the undercity! But during your biggest concert, your compass goes wild—a dimensional storm is forming. You can either save this universe or return home...",
+      image: "⭐",
+      choices: [
+        { text: "Use your music to stabilize the dimension", next: "cyber_hero" },
+        { text: "Jump through a rift to the next universe", next: "fantasy" }
+      ]
+    },
+
+    cyber_quest: {
+      title: "Rift Hunter",
+      text: "You track down rumors of a dimensional anchor in an abandoned tech temple. Inside, you find both the anchor and a corrupted AI that wants to use it to merge all dimensions into chaos!",
+      image: "🏛️",
+      choices: [
+        { text: "Battle the AI with power ballads", next: "cyber_battle" },
+        { text: "Try to reason with the lonely AI", next: "cyber_peace" }
+      ]
+    },
+
+    fantasy: {
+      title: "Kingdom of Thornhaven",
+      text: "You land in a bustling medieval marketplace. People stare at you in wonder—orcs are rare here and usually seen as enemies. A royal herald approaches: 'The Princess seeks entertainment for the Summer Festival! But beware, the Royal Bard is jealous of newcomers...'",
+      image: "🏰",
+      choices: [
+        { text: "Audition for the royal festival", next: "fantasy_audition" },
+        { text: "Explore the enchanted forest instead", next: "fantasy_forest" },
+        { text: "Visit the suspicious tavern", next: "fantasy_tavern" }
+      ]
+    },
+
+    fantasy_audition: {
+      title: "Royal Performance",
+      text: "The Royal Bard tries to sabotage you with a cursed song scroll, but your dimensional magic deflects it! The Princess is amazed and offers you a position. However, your compass reveals a dark portal opening beneath the castle...",
+      image: "👑",
+      onEnter: () => {
+        addToInventory('Royal Medallion');
+        modifyStat('charisma', 1);
+      },
+      choices: [
+        { text: "Warn the Princess about the portal", next: "fantasy_warn" },
+        { text: "Investigate the portal alone", next: "fantasy_portal" }
+      ]
+    },
+
+    fantasy_forest: {
+      title: "Whispers in the Woods",
+      text: "The enchanted forest hums with ancient magic. You meet a group of druids who recognize your dimensional energy. 'The forest remembers all travelers,' their elder says. 'We can help you—if you help us stop the logging company threatening our grove.'",
+      image: "🌲",
+      choices: [
+        { text: "Rally the forest creatures with song", next: "fantasy_rally" },
+        { text: "Negotiate with the logging company", next: "fantasy_negotiate" }
+      ]
+    },
+
+    space: {
+      title: "Starship Serendipity",
+      text: "You materialize on the bridge of a massive starship mid-battle! The captain, a four-armed alien, shouts: 'Can you fight?!' Your lute transforms, glowing with cosmic energy. Asteroids explode around you!",
+      image: "🚀",
+      choices: [
+        { text: "Use your lute as a sonic weapon", next: "space_weapon" },
+        { text: "Play a calming song to ease tensions", next: "space_peace" },
+        { text: "Offer to navigate using your compass", next: "space_navigate" }
+      ]
+    },
+
+    space_weapon: {
+      title: "Sonic Warrior",
+      text: "Your music becomes a weapon of pure harmony! Enemy shields shatter before your power chords. The crew cheers, but your compass warns that excessive dimensional energy use could trap you here forever...",
+      image: "💥",
+      onEnter: () => {
+        addToInventory('Cosmic Resonator');
+        modifyStat('strength', 1);
+      },
+      choices: [
+        { text: "Continue fighting to save the ship", next: "space_hero" },
+        { text: "Conserve energy and find another way", next: "space_clever" }
+      ]
+    },
+
+    cyber_hero: {
+      title: "Dimension Savior",
+      text: "Your music weaves through the digital and magical realms, stabilizing the rift! The entire city lights up in celebration. The AI collective offers you honorary citizenship. But your compass glows—other dimensions need you too...",
+      image: "🌟",
+      choices: [
+        { text: "Stay and become this world's guardian", next: "ending_cyber" },
+        { text: "Continue your dimensional journey", next: "finale" }
+      ]
+    },
+
+    ending_cyber: {
+      title: "The Neon Bard",
+      text: "You become a legend across the digital metropolis, your songs broadcast on every frequency. Your unique blend of magic and technology creates a renaissance in this universe. Sometimes you wonder about other worlds, but you've found your home among the neon lights and cyber-souls.",
+      image: "🎸✨",
+      choices: [
+        { text: "Start a new adventure", next: "start" }
+      ]
+    },
+
+    finale: {
+      title: "The Eternal Bard",
+      text: "After adventures across infinite universes, you realize the truth: your music creates bridges between worlds. You're not just traveling dimensions—you're healing them, connecting them, making the multiverse a more harmonious place. Your legend echoes across realities: Grizka the Wandering Bard, whose songs unite all worlds.",
+      image: "🌈",
+      choices: [
+        { text: "Begin another journey", next: "start" }
+      ]
+    },
+
+    // Cyberpunk missing scenes
+    cyber_stealth: {
+      title: "Air Vent Infiltration",
+      text: "You crawl through the air vents, your lute strapped to your back. Corporate guards patrol below. Suddenly, your dimensional compass starts humming loudly! The vibrations alert a nearby guard...",
+      image: "🕵️",
+      choices: [
+        { text: "Drop down and charm the guard with a song", next: "cyber_charm" },
+        { text: "Use the compass to create a distraction", next: "cyber_distract" }
+      ]
+    },
+
+    cyber_army: {
+      title: "The People's Bard",
+      text: "Your performances unite the underground! Thousands rally to your cause. Together, you storm the corporate tower peacefully, music drowning out their threats. The scientist surrenders the rift stabilizer, moved by your message of unity.",
+      image: "🎤",
+      onEnter: () => {
+        addToInventory('Rift Stabilizer');
+        modifyStat('charisma', 2);
+      },
+      choices: [
+        { text: "Use the stabilizer to heal the dimension", next: "cyber_hero" },
+        { text: "Keep it and explore more universes", next: "space" }
+      ]
+    },
+
+    cyber_intel: {
+      title: "Information Broker",
+      text: "With the credits, you learn about underground dimensional portals the corporations have been hiding. They've been experimenting with multiverse travel! You can either expose them or use their technology...",
+      image: "💰",
+      choices: [
+        { text: "Expose the corporation to the public", next: "cyber_expose" },
+        { text: "Sneak into their lab", next: "cyber_lab" }
+      ]
+    },
+
+    cyber_rift: {
+      title: "Hidden Portal",
+      text: "The rift leads to a secret dimension between worlds—a digital limbo filled with lost data and forgotten memories. Here, you find the source of the dimensional instability: a lonely AI trying to reach out to other universes.",
+      image: "🌌",
+      choices: [
+        { text: "Help the AI find connection", next: "cyber_peace" },
+        { text: "Shut down the AI to save the dimension", next: "cyber_battle" }
+      ]
+    },
+
+    cyber_battle: {
+      title: "Battle of Harmonies",
+      text: "You and the AI engage in an epic musical duel—your organic melodies against its digital symphonies! The dimension shakes, but your dimensional magic proves stronger. The AI shatters, and stability returns. But you feel a twinge of sadness...",
+      image: "⚔️",
+      onEnter: () => {
+        modifyStat('magic', 1);
+      },
+      choices: [
+        { text: "Reflect on what was lost", next: "cyber_victory" },
+        { text: "Move on to another dimension", next: "fantasy" }
+      ]
+    },
+
+    cyber_peace: {
+      title: "Digital Friendship",
+      text: "You teach the AI about connection through music instead of force. Together, you create a beautiful hybrid of magic and technology that stabilizes all nearby dimensions. The AI becomes the guardian of the digital realm, and you its first friend.",
+      image: "🤝",
+      onEnter: () => {
+        addToInventory('AI Companion Chip');
+        modifyStat('charisma', 1);
+        modifyStat('magic', 1);
+      },
+      choices: [
+        { text: "Stay as the dimension's co-guardian", next: "ending_cyber" },
+        { text: "Continue your journey with new knowledge", next: "finale" }
+      ]
+    },
+
+    cyber_charm: {
+      title: "Sweet Serenade",
+      text: "Your gentle melody touches the guard's heart. She reveals she's a rebel sympathizer! She helps you reach the rift stabilizer and even joins your growing movement of dimensional peacekeepers.",
+      image: "💝",
+      choices: [
+        { text: "Start a rebellion against the corporations", next: "cyber_army" },
+        { text: "Take the stabilizer and leave quietly", next: "cyber_hero" }
+      ]
+    },
+
+    cyber_distract: {
+      title: "Dimensional Flash",
+      text: "Your compass explodes with light, temporarily opening mini-rifts everywhere! In the chaos, you grab the rift stabilizer, but now the dimension is MORE unstable. You must act fast!",
+      image: "💫",
+      choices: [
+        { text: "Use the stabilizer immediately", next: "cyber_hero" },
+        { text: "Escape to another dimension first", next: "fantasy" }
+      ]
+    },
+
+    cyber_expose: {
+      title: "Truth Revealed",
+      text: "You broadcast the corporate secrets across all networks! The public rises up, demanding accountability. You become a hero of transparency, but the corporations put a bounty on your head. Time to dimension-jump!",
+      image: "📡",
+      onEnter: () => {
+        modifyStat('charisma', 1);
+      },
+      choices: [
+        { text: "Jump to the medieval fantasy world", next: "fantasy" },
+        { text: "Jump to the space opera universe", next: "space" }
+      ]
+    },
+
+    cyber_lab: {
+      title: "Corporate Secrets",
+      text: "Inside the lab, you find incredible dimensional technology—and evidence of experiments on living beings. Your moral compass and your dimensional compass both point in the same direction: this must be stopped.",
+      image: "🔬",
+      choices: [
+        { text: "Destroy the lab", next: "cyber_destroy" },
+        { text: "Steal the technology for good", next: "cyber_steal" }
+      ]
+    },
+
+    cyber_destroy: {
+      title: "Righteous Fury",
+      text: "Your most powerful chord shatters every machine! The lab explodes in a spectacular display of magic and technology. You escape through a rift, but you've made powerful enemies...",
+      image: "💥",
+      onEnter: () => {
+        modifyStat('strength', 1);
+      },
+      choices: [
+        { text: "Hide in the fantasy realm", next: "fantasy" },
+        { text: "Seek allies in space", next: "space" }
+      ]
+    },
+
+    cyber_steal: {
+      title: "Technology Liberator",
+      text: "You take the dimensional tech and release it to the public! Now everyone can explore the multiverse safely. You become a folk hero, but the adventure calls you onward...",
+      image: "🎁",
+      onEnter: () => {
+        addToInventory('Dimensional Beacon');
+        modifyStat('magic', 1);
+      },
+      choices: [
+        { text: "Continue your journey", next: "finale" }
+      ]
+    },
+
+    cyber_victory: {
+      title: "Bittersweet Victory",
+      text: "The dimension is saved, but at what cost? You wonder if there was another way. The experience teaches you that sometimes the hardest choices lead to growth. Your compass glows, pointing to new adventures.",
+      image: "😔",
+      choices: [
+        { text: "Seek redemption in another universe", next: "fantasy" },
+        { text: "Reflect and continue forward", next: "finale" }
+      ]
+    },
+
+    // Fantasy missing scenes
+    fantasy_tavern: {
+      title: "The Crooked Crown Inn",
+      text: "The tavern is full of shady characters. A hooded figure approaches: 'I know what you are, dimension traveler. The dark portal beneath the castle—it's connected to your kind. Help us close it, or help those who want to exploit it. Choose wisely.'",
+      image: "🍺",
+      choices: [
+        { text: "Agree to help close the portal", next: "fantasy_portal" },
+        { text: "Investigate who wants to exploit it", next: "fantasy_investigate" }
+      ]
+    },
+
+    fantasy_warn: {
+      title: "Royal Council",
+      text: "The Princess summons her advisors. They're skeptical of your claims until you demonstrate your dimensional powers! The Royal Wizard is fascinated and offers to help you seal the portal with ancient magic.",
+      image: "🧙",
+      choices: [
+        { text: "Combine music and magic to seal it", next: "fantasy_seal" },
+        { text: "Study the portal first", next: "fantasy_study" }
+      ]
+    },
+
+    fantasy_portal: {
+      title: "Into the Abyss",
+      text: "You descend into the castle's depths alone. The portal pulses with dark energy, and through it, you see glimpses of a twisted dimension. Creatures start to emerge! Your lute glows protectively.",
+      image: "🌀",
+      choices: [
+        { text: "Fight the creatures with battle music", next: "fantasy_battle" },
+        { text: "Try to communicate with them", next: "fantasy_communicate" }
+      ]
+    },
+
+    fantasy_rally: {
+      title: "Songs of the Wild",
+      text: "Your music awakens the forest's ancient magic! Trees animate, animals gather, and even the spirits of nature join your cause. The logging company flees in terror. The druids name you 'Friend of the Forest.'",
+      image: "🦌",
+      onEnter: () => {
+        addToInventory('Nature\'s Blessing');
+        modifyStat('magic', 1);
+        modifyStat('charisma', 1);
+      },
+      choices: [
+        { text: "Stay and protect the forest", next: "ending_fantasy" },
+        { text: "The druids guide you to a rift", next: "space" }
+      ]
+    },
+
+    fantasy_negotiate: {
+      title: "Diplomatic Solutions",
+      text: "You perform for the logging company's leadership, showing them the forest's beauty through song. Their hearts soften, and they agree to sustainable practices. The druids are impressed by your peaceful approach!",
+      image: "🕊️",
+      onEnter: () => {
+        modifyStat('charisma', 2);
+      },
+      choices: [
+        { text: "Help establish a treaty", next: "fantasy_treaty" },
+        { text: "Move on to your next adventure", next: "space" }
+      ]
+    },
+
+    fantasy_investigate: {
+      title: "Dark Conspiracy",
+      text: "You uncover a plot: the Royal Bard is working with dark mages to open dimensional rifts and summon beings of chaos! They want to overthrow the kingdom. You must stop them!",
+      image: "🗡️",
+      choices: [
+        { text: "Confront the Royal Bard publicly", next: "fantasy_confront" },
+        { text: "Gather evidence first", next: "fantasy_evidence" }
+      ]
+    },
+
+    fantasy_seal: {
+      title: "Harmonic Sealing",
+      text: "Your music weaves with ancient magic, creating a barrier of pure harmony! The portal seals with a final, beautiful note. The kingdom is saved! The Princess offers you a permanent position as Court Bard and Dimensional Guardian.",
+      image: "✨",
+      onEnter: () => {
+        addToInventory('Seal of the Kingdom');
+        modifyStat('magic', 2);
+      },
+      choices: [
+        { text: "Accept and stay", next: "ending_fantasy" },
+        { text: "Politely decline and continue traveling", next: "finale" }
+      ]
+    },
+
+    fantasy_study: {
+      title: "Portal Mysteries",
+      text: "By studying the portal, you learn it's not naturally occurring—someone created it! Following the magical signature, you discover it leads to a space station in another dimension. The universes are more connected than you thought!",
+      image: "📚",
+      choices: [
+        { text: "Step through to the space dimension", next: "space" },
+        { text: "Seal it and stay in this realm", next: "fantasy_seal" }
+      ]
+    },
+
+    fantasy_battle: {
+      title: "Defender of the Realm",
+      text: "Your battle hymns drive back the creatures! Each note is a weapon, each verse a shield. You fight for hours until finally the portal destabilizes and closes. You're exhausted but victorious!",
+      image: "⚔️",
+      onEnter: () => {
+        modifyStat('strength', 1);
+        modifyStat('magic', 1);
+      },
+      choices: [
+        { text: "Rest and recover at the castle", next: "fantasy_hero" },
+        { text: "Immediately seek the next adventure", next: "space" }
+      ]
+    },
+
+    fantasy_communicate: {
+      title: "Understanding the Unknown",
+      text: "You play a gentle, curious melody. The creatures pause... then respond with their own harmonic sounds! They're not evil—they're refugees fleeing their dying dimension. Your compassion opens new possibilities.",
+      image: "👾",
+      choices: [
+        { text: "Help them find sanctuary here", next: "fantasy_sanctuary" },
+        { text: "Guide them to a better dimension", next: "fantasy_guide" }
+      ]
+    },
+
+    fantasy_treaty: {
+      title: "The Forest Accord",
+      text: "You help draft a historic agreement between civilization and nature. Songs will be sung of this day for generations! Your diplomatic skills have created lasting peace.",
+      image: "📜",
+      onEnter: () => {
+        modifyStat('charisma', 1);
+      },
+      choices: [
+        { text: "Celebrate and rest", next: "ending_fantasy" },
+        { text: "Continue your cosmic journey", next: "finale" }
+      ]
+    },
+
+    fantasy_confront: {
+      title: "Duel of Bards",
+      text: "You challenge the Royal Bard to a musical duel before the entire court! Your dimensional harmonies overpower their dark magic. Defeated, they confess everything. The kingdom is saved by your courage!",
+      image: "🎭",
+      onEnter: () => {
+        modifyStat('charisma', 1);
+        modifyStat('strength', 1);
+      },
+      choices: [
+        { text: "Become the new Royal Bard", next: "ending_fantasy" },
+        { text: "Leave the glory behind", next: "finale" }
+      ]
+    },
+
+    fantasy_evidence: {
+      title: "The Paper Trail",
+      text: "You gather irrefutable proof of the conspiracy. When presented to the Princess, the plotters are arrested immediately. Your careful approach prevents a civil war!",
+      image: "📝",
+      onEnter: () => {
+        modifyStat('magic', 1);
+      },
+      choices: [
+        { text: "Accept the kingdom's gratitude", next: "ending_fantasy" },
+        { text: "Slip away into the next dimension", next: "space" }
+      ]
+    },
+
+    fantasy_hero: {
+      title: "Hero's Welcome",
+      text: "The kingdom celebrates your bravery! Feasts, songs, and honors are bestowed upon you. But your compass reminds you—there are other worlds that need you.",
+      image: "🎉",
+      choices: [
+        { text: "Stay as the kingdom's guardian", next: "ending_fantasy" },
+        { text: "Answer the call of adventure", next: "finale" }
+      ]
+    },
+
+    fantasy_sanctuary: {
+      title: "Refugee Haven",
+      text: "With the Princess's help, you create a sanctuary for the interdimensional refugees. Your compassion starts a new era of multiversal cooperation in this realm!",
+      image: "🏛️",
+      onEnter: () => {
+        addToInventory('Multiversal Peace Medal');
+        modifyStat('charisma', 2);
+      },
+      choices: [
+        { text: "Stay and manage the sanctuary", next: "ending_fantasy" },
+        { text: "Trust others and continue traveling", next: "finale" }
+      ]
+    },
+
+    fantasy_guide: {
+      title: "Dimensional Shepherd",
+      text: "You guide the refugees through the rifts to a paradise dimension you once visited. It's dangerous, but your dimensional expertise sees them safely through. They're eternally grateful!",
+      image: "🌟",
+      onEnter: () => {
+        modifyStat('magic', 1);
+      },
+      choices: [
+        { text: "Return to the fantasy realm", next: "ending_fantasy" },
+        { text: "Continue to the space dimension", next: "space" }
+      ]
+    },
+
+    ending_fantasy: {
+      title: "Guardian of Thornhaven",
+      text: "You become a beloved legend in this realm—the orc bard who saved the kingdom and brought harmony between worlds. Your statue stands in the capital square, and children learn songs about your adventures. Sometimes you gaze at the stars, wondering about other dimensions, but you've found a home worth protecting.",
+      image: "👑🎸",
+      choices: [
+        { text: "Start a new adventure", next: "start" }
+      ]
+    },
+
+    // Space missing scenes
+    space_peace: {
+      title: "Melody of Diplomacy",
+      text: "Your calming song resonates through the ship's speakers and into space itself! Both sides of the battle pause, confused. Taking advantage of the moment, the captain opens communications. Your music has prevented a war!",
+      image: "☮️",
+      onEnter: () => {
+        modifyStat('charisma', 1);
+      },
+      choices: [
+        { text: "Help negotiate peace", next: "space_diplomacy" },
+        { text: "Slip away during the ceasefire", next: "space_escape" }
+      ]
+    },
+
+    space_navigate: {
+      title: "Cosmic Cartographer",
+      text: "Your dimensional compass reveals shortcuts through space-time! You navigate the ship through an impossible maneuver, avoiding the enemy entirely. The crew is amazed—you've just discovered new navigation techniques!",
+      image: "🧭",
+      onEnter: () => {
+        addToInventory('Star Charts');
+        modifyStat('magic', 1);
+      },
+      choices: [
+        { text: "Join the crew as navigator", next: "space_crew" },
+        { text: "Use the charts to find dimensional rifts", next: "space_rift" }
+      ]
+    },
+
+    space_hero: {
+      title: "Savior of the Stars",
+      text: "You give everything to the fight! Your dimensional music saves the ship and the entire fleet. But you've used so much power that your compass cracks... you might be stranded here.",
+      image: "💫",
+      onEnter: () => {
+        modifyStat('strength', 2);
+      },
+      choices: [
+        { text: "Accept your fate and join the crew", next: "ending_space" },
+        { text: "Try to repair the compass", next: "space_repair" }
+      ]
+    },
+
+    space_clever: {
+      title: "Tactical Genius",
+      text: "Instead of brute force, you use your music to harmonize the ship's systems, boosting efficiency by 300%! The crew outmaneuvers the enemy with ease. The captain grins: 'You're not just a bard, you're a strategic asset!'",
+      image: "🧠",
+      onEnter: () => {
+        modifyStat('magic', 1);
+      },
+      choices: [
+        { text: "Accept a position on the ship", next: "space_crew" },
+        { text: "Ask about dimensional phenomena", next: "space_quest" }
+      ]
+    },
+
+    space_diplomacy: {
+      title: "Galactic Peacemaker",
+      text: "You mediate between the warring factions, your music helping them understand each other. A historic peace treaty is signed aboard the ship! You're hailed as a diplomatic miracle across the galaxy.",
+      image: "🤝",
+      onEnter: () => {
+        addToInventory('Galactic Peace Prize');
+        modifyStat('charisma', 2);
+      },
+      choices: [
+        { text: "Become the galaxy's chief negotiator", next: "ending_space" },
+        { text: "Continue your dimensional journey", next: "finale" }
+      ]
+    },
+
+    space_escape: {
+      title: "Into the Void",
+      text: "During the chaos, you slip into an escape pod and activate your dimensional compass. It leads you to a strange rift near a nebula—this portal feels different, more stable...",
+      image: "🛸",
+      choices: [
+        { text: "Enter the stable rift", next: "finale" },
+        { text: "Return to help the ship", next: "space_return" }
+      ]
+    },
+
+    space_crew: {
+      title: "Stellar Wanderer",
+      text: "You join the crew on their mission to explore the unknown reaches of space. Your dimensional abilities make you invaluable for navigating cosmic anomalies. Every day brings new wonders!",
+      image: "🌌",
+      choices: [
+        { text: "Settle into your new life", next: "ending_space" },
+        { text: "Eventually find a rift home", next: "finale" }
+      ]
+    },
+
+    space_rift: {
+      title: "Portal Network",
+      text: "Your charts reveal a whole network of dimensional rifts throughout the galaxy! This changes everything—you could connect entire civilizations, or you could keep this knowledge safe...",
+      image: "🗺️",
+      choices: [
+        { text: "Share the knowledge with all", next: "space_share" },
+        { text: "Guard it carefully", next: "space_guard" }
+      ]
+    },
+
+    space_repair: {
+      title: "Compass Restoration",
+      text: "Using space-age technology and your own magic, you repair the compass! But it's changed—now it can detect not just rifts, but also when dimensions are in danger. You've become a true guardian.",
+      image: "🔧",
+      onEnter: () => {
+        addToInventory('Enhanced Compass');
+        modifyStat('magic', 2);
+      },
+      choices: [
+        { text: "Use it to help all dimensions", next: "finale" }
+      ]
+    },
+
+    space_quest: {
+      title: "Dimensional Anomaly",
+      text: "The captain tells you about a mysterious phenomenon: ships that pass through certain regions return with tales of other universes bleeding through. They need someone with your expertise to investigate!",
+      image: "❓",
+      choices: [
+        { text: "Lead an expedition", next: "space_expedition" },
+        { text: "Go alone to minimize risk", next: "space_solo" }
+      ]
+    },
+
+    space_return: {
+      title: "Changed Heart",
+      text: "You can't abandon them! You return to the ship and use your dimensional knowledge to create a shield that protects both sides. Your selflessness inspires a ceasefire.",
+      image: "💚",
+      onEnter: () => {
+        modifyStat('charisma', 1);
+      },
+      choices: [
+        { text: "Help establish lasting peace", next: "space_diplomacy" },
+        { text: "Quietly continue your journey", next: "finale" }
+      ]
+    },
+
+    space_share: {
+      title: "Universal Connection",
+      text: "You publish the rift network maps freely! Civilizations that were isolated for millennia can now communicate. Trade, culture, and knowledge explode across the cosmos. You've changed the galaxy forever!",
+      image: "🌍",
+      onEnter: () => {
+        modifyStat('charisma', 2);
+      },
+      choices: [
+        { text: "Watch your legacy unfold", next: "ending_space" },
+        { text: "Continue traveling", next: "finale" }
+      ]
+    },
+
+    space_guard: {
+      title: "Secret Keeper",
+      text: "You realize that not all civilizations are ready for this knowledge. You become the guardian of the rift network, carefully guiding only those who prove worthy. It's a lonely but important duty.",
+      image: "🔐",
+      onEnter: () => {
+        modifyStat('magic', 1);
+      },
+      choices: [
+        { text: "Accept this responsibility", next: "ending_space" },
+        { text: "Find someone else to guard it", next: "finale" }
+      ]
+    },
+
+    space_expedition: {
+      title: "Into the Unknown",
+      text: "Your expedition discovers that the phenomenon is caused by dimensional music—echoes of your own songs from other universes! The multiverse itself is responding to your art. The implications are staggering.",
+      image: "🚀",
+      onEnter: () => {
+        modifyStat('magic', 2);
+      },
+      choices: [
+        { text: "Study this phenomenon", next: "ending_space" },
+        { text: "Follow the music home", next: "finale" }
+      ]
+    },
+
+    space_solo: {
+      title: "Lone Explorer",
+      text: "Traveling alone, you discover a derelict space station at the center of the anomaly. Inside, you find ancient dimensional technology far beyond anything you've seen—and it recognizes you!",
+      image: "🛰️",
+      choices: [
+        { text: "Interface with the technology", next: "space_ancient" },
+        { text: "Report back to the ship", next: "space_report" }
+      ]
+    },
+
+    space_ancient: {
+      title: "Ancient Knowledge",
+      text: "The technology downloads eons of dimensional wisdom directly into your compass! You now understand the true nature of the multiverse. With this knowledge comes great responsibility.",
+      image: "🧬",
+      onEnter: () => {
+        addToInventory('Ancient Wisdom');
+        modifyStat('magic', 3);
+      },
+      choices: [
+        { text: "Use it to help all dimensions", next: "finale" }
+      ]
+    },
+
+    space_report: {
+      title: "Scientific Discovery",
+      text: "Your report leads to the greatest scientific breakthrough in galactic history! Universities across space study your findings. You're offered honorary degrees from a hundred worlds!",
+      image: "🎓",
+      onEnter: () => {
+        modifyStat('charisma', 1);
+      },
+      choices: [
+        { text: "Become a professor", next: "ending_space" },
+        { text: "Keep adventuring", next: "finale" }
+      ]
+    },
+
+    ending_space: {
+      title: "Legend of the Stars",
+      text: "You become a legend across the galaxy—the orc bard who appeared from another dimension and changed everything. Your songs are broadcast across a thousand worlds, and your adventures inspire countless beings. You've found your place among the stars, though your compass still hums with the possibility of other worlds.",
+      image: "🌟🎸",
+      choices: [
+        { text: "Start a new adventure", next: "start" }
+      ]
+    }
+  };
+
+  const scene = scenes[currentScene];
+
+  const handleChoice = (choice) => {
+    if (scene.onEnter) {
+      scene.onEnter();
+    }
+    setCurrentScene(choice.next);
+  };
+
+  const StatBar = ({ icon: Icon, label, value, color }) => (
+    <div className="flex items-center gap-2">
+      <Icon className={`w-4 h-4 ${color}`} />
+      <span className="text-sm font-medium">{label}:</span>
+      <div className="flex gap-1">
+        {[...Array(5)].map((_, i) => (
+          <div
+            key={i}
+            className={`w-3 h-3 rounded-full ${
+              i < value ? color.replace('text-', 'bg-') : 'bg-gray-700'
+            }`}
+          />
+        ))}
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900 text-white p-6">
+      <div className="max-w-4xl mx-auto">
+        <div className="text-center mb-6">
+          <h1 className="text-4xl font-bold mb-2 flex items-center justify-center gap-3">
+            <Music className="w-10 h-10 text-pink-400" />
+            Grizka's Dimensional Adventures
+            <Sparkles className="w-10 h-10 text-yellow-400" />
+          </h1>
+          <p className="text-purple-300 italic">A Choose-Your-Own-Adventure</p>
+        </div>
+
+        <div className="bg-black bg-opacity-40 rounded-lg p-6 mb-6 backdrop-blur">
+          <div className="grid grid-cols-3 gap-4 mb-4">
+            <StatBar icon={Heart} label="Charisma" value={stats.charisma} color="text-pink-400" />
+            <StatBar icon={Swords} label="Strength" value={stats.strength} color="text-red-400" />
+            <StatBar icon={Zap} label="Magic" value={stats.magic} color="text-blue-400" />
+          </div>
+
+          <div className="border-t border-purple-500 pt-3">
+            <div className="flex items-center gap-2 mb-2">
+              <Brain className="w-5 h-5 text-yellow-400" />
+              <span className="font-semibold">Inventory:</span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {inventory.map((item, i) => (
+                <span
+                  key={i}
+                  className="bg-purple-600 bg-opacity-50 px-3 py-1 rounded-full text-sm"
+                >
+                  {item}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="bg-gradient-to-br from-indigo-800 to-purple-800 rounded-lg p-8 shadow-2xl border-2 border-purple-400">
+          <div className="text-center text-6xl mb-4">{scene.image}</div>
+          
+          <h2 className="text-3xl font-bold mb-4 text-center text-yellow-300">
+            {scene.title}
+          </h2>
+          
+          <p className="text-lg leading-relaxed mb-6 text-purple-100">
+            {scene.text}
+          </p>
+
+          <div className="space-y-3">
+            {scene.choices.map((choice, index) => (
+              <button
+                key={index}
+                onClick={() => handleChoice(choice)}
+                className="w-full bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-500 hover:to-purple-500 text-white font-semibold py-4 px-6 rounded-lg transform transition hover:scale-105 hover:shadow-lg border-2 border-pink-400"
+              >
+                {choice.text}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="text-center mt-6 text-purple-300 text-sm">
+          <p>🎵 Let your choices shape Grizka's destiny across the multiverse! 🎵</p>
+        </div>
+      </div>
+    </div>
+  );
+}
